@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Barlow:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#f4f4f2; --paper:#000000; --muted:#8a8a82; --teal:#19b8c0; --teal-bright:#1fd0d8;
-    --line:rgba(255,255,255,.18); --soft:rgba(255,255,255,.06);
-    --book:#19b8c0; --book-deep:#0e3b3e;
+    --ink:#f4f4f2; --paper:#000000; --muted:#a9a9a1; --teal:#1fd0d8; --teal-bright:#53e3ea;
+    --line:rgba(255,255,255,.26); --soft:rgba(255,255,255,.08);
+    --book:#19b8c0; --book-deep:#12585d;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;width:100%}
@@ -32,7 +32,7 @@
   .hdr .logo .sl{display:inline-block;transform:skewX(-12deg)}
 
   /* ---- CALENDAR APP WINDOW ---- */
-  .cal{position:relative;width:100%;background:#0a0f10;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);opacity:0;transition:opacity .5s ease}
+  .cal{position:relative;width:100%;background:#10181a;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);opacity:0;transition:opacity .5s ease}
   .cal.show{opacity:1}
   .cal-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0d1314}
   .dot{width:11px;height:11px;border-radius:50%}
@@ -49,10 +49,11 @@
     color:var(--muted);text-align:center;padding-bottom:4px}
   .timecol{font-family:'JetBrains Mono',monospace;font-size:clamp(7px,.9vw,9px);color:var(--muted);
     display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
-  .slot{border:1px dashed rgba(255,255,255,.08);border-radius:7px}
+  .slot{border:1px dashed rgba(255,255,255,.14);border-radius:7px}
   /* a booked meeting block */
   .mtg{position:absolute;inset:0;border-radius:6px;padding:4px 6px;overflow:hidden;
-    background:var(--book-deep);border:1px solid var(--teal);
+    background:var(--book-deep);border:1.5px solid var(--teal);
+    box-shadow:0 0 0 1px rgba(31,208,216,.25), 0 4px 14px rgba(31,208,216,.12);
     transform:scale(.6);opacity:0}
   .mtg.in{animation:mtgIn .5s cubic-bezier(.2,1.3,.4,1) forwards}
   @keyframes mtgIn{to{transform:scale(1);opacity:1}}
@@ -76,7 +77,7 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* ---- BIG STAT CARD (bottom-right) ---- */
-  .statcard{width:100%;background:#07100f;border:1px solid var(--teal);border-radius:14px;padding:clamp(14px,2vw,22px) clamp(16px,2.4vw,26px);box-shadow:0 16px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:opacity .5s ease, transform .5s ease;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .statcard{width:100%;background:#0c1b1c;border:1.5px solid var(--teal);border-radius:14px;padding:clamp(14px,2vw,22px) clamp(16px,2.4vw,26px);box-shadow:0 0 0 1px rgba(31,208,216,.18), 0 16px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:opacity .5s ease, transform .5s ease;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
   .statcard.show{opacity:1;transform:none}
   .statcard .lab{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);letter-spacing:.18em;
     text-transform:uppercase;color:var(--muted)}
