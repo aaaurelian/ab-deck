@@ -46,8 +46,8 @@
   .grid{display:grid;grid-template-columns:32px repeat(5,1fr);gap:4px;padding:4px 12px 12px}
   .gcell{min-height:clamp(26px,6.2vh,44px);position:relative}
   .colhead{font-family:'JetBrains Mono',monospace;font-size:clamp(7px,.92vw,10px);letter-spacing:.14em;
-    color:var(--muted);text-align:center;padding-bottom:4px}
-  .timecol{font-family:'JetBrains Mono',monospace;font-size:clamp(7px,.9vw,9px);color:var(--muted);
+    color:#d7d7d1;text-align:center;padding-bottom:4px}
+  .timecol{font-family:'JetBrains Mono',monospace;font-size:clamp(7px,.9vw,9px);color:#cdcdc7;
     display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
   .slot{border:1px dashed rgba(255,255,255,.14);border-radius:7px}
   /* a booked meeting block */
@@ -73,18 +73,18 @@
   .toast .tb{flex:1;min-width:0}
   .toast .tt{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:600;font-size:clamp(12px,1.5vw,15px);display:flex;justify-content:space-between;gap:8px}
   .toast .tt .ago{font-family:'JetBrains Mono',monospace;font-weight:400;font-size:10px;color:var(--muted);flex:none}
-  .toast .ts{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);color:var(--muted);margin-top:3px;
+  .toast .ts{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);color:#cdcdc7;margin-top:3px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* ---- BIG STAT CARD (bottom-right) ---- */
   .statcard{width:100%;background:#0c1b1c;border:1.5px solid var(--teal);border-radius:14px;padding:clamp(14px,2vw,22px) clamp(16px,2.4vw,26px);box-shadow:0 0 0 1px rgba(31,208,216,.18), 0 16px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:opacity .5s ease, transform .5s ease;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
   .statcard.show{opacity:1;transform:none}
   .statcard .lab{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);letter-spacing:.18em;
-    text-transform:uppercase;color:var(--muted)}
+    text-transform:uppercase;color:#cdcdc7}
   .statcard .big{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;font-size:clamp(46px,8vw,92px);line-height:.9;
     letter-spacing:-.03em;color:var(--teal-bright);margin:6px 0}
   .statcard .sub{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);letter-spacing:.1em;
-    text-transform:uppercase;color:var(--muted)}
+    text-transform:uppercase;color:#cdcdc7}
 
   /* ---- PLAYFUL STICKER (bottom-left) ---- */
   .sticker{align-self:center;display:flex;align-items:center;gap:10px;background:#0b1314;border:1px solid var(--line);border-radius:40px;padding:8px 16px 8px 8px;box-shadow:0 10px 26px rgba(0,0,0,.5);opacity:0;transform:rotate(-2deg) translateY(8px);transition:opacity .5s ease, transform .5s cubic-bezier(.2,1.3,.4,1)}
