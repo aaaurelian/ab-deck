@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A/B — Calendar, filling itself</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Barlow:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#f4f4f2; --paper:#000000; --muted:#8a8a82; --teal:#19b8c0; --teal-bright:#1fd0d8;
+    --line:rgba(255,255,255,.18); --soft:rgba(255,255,255,.06);
+    --book:#19b8c0; --book-deep:#0e3b3e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;width:100%}
+  body{font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink);overflow:hidden;background:var(--paper)}
+  #stage{position:relative;width:100%;height:100%;background:var(--paper);overflow:hidden}
+
+  /* top-left brand header */
+  .hdr{position:absolute;top:clamp(18px,4vh,40px);left:clamp(18px,4vw,56px);z-index:20;
+    font-family:'JetBrains Mono',monospace;font-size:clamp(9px,1.2vw,12px);letter-spacing:.24em;
+    text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:9px}
+  .hdr .pulse{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.4}}
+  .hdr .logo{font-family:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;letter-spacing:-.02em;font-size:clamp(13px,1.7vw,17px);color:var(--ink)}
+  .hdr .logo .sl{display:inline-block;transform:skewX(-12deg)}
+
+  /* ---- CALENDAR APP WINDOW ---- */
+  .cal{position:absolute;top:clamp(64px,14vh,110px);left:clamp(28px,5vw,64px);
+    width:min(60%,680px);background:#0a0f10;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);z-index:5;opacity:0;transition:opacity .6s ease}
+  .cal.show{opacity:1}
+  .cal-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0d1314}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+  .cal-pill{margin-left:10px;font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);
+    letter-spacing:.1em;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 12px}
+  .cal-head{display:flex;align-items:baseline;gap:10px;padding:13px 16px 6px}
+  .cal-head .t{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:600;font-size:clamp(15px,1.9vw,20px)}
+  .cal-head .r{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);color:var(--muted);letter-spacing:.06em}
+  /* grid: time col + 5 days */
+  .grid{display:grid;grid-template-columns:32px repeat(5,1fr);gap:4px;padding:4px 12px 12px}
+  .gcell{min-height:clamp(26px,6.2vh,44px);position:relative}
+  .colhead{font-family:'JetBrains Mono',monospace;font-size:clamp(7px,.92vw,10px);letter-spacing:.14em;
+    color:var(--muted);text-align:center;padding-bottom:4px}
+  .timecol{font-family:'JetBrains Mono',monospace;font-size:clamp(7px,.9vw,9px);color:var(--muted);
+    display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+  .slot{border:1px dashed rgba(255,255,255,.08);border-radius:7px}
+  /* a booked meeting block */
+  .mtg{position:absolute;inset:0;border-radius:6px;padding:4px 6px;overflow:hidden;
+    background:var(--book-deep);border:1px solid var(--teal);
+    transform:scale(.6);opacity:0}
+  .mtg.in{animation:mtgIn .5s cubic-bezier(.2,1.3,.4,1) forwards}
+  @keyframes mtgIn{to{transform:scale(1);opacity:1}}
+  .mtg .m-co{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:600;font-size:clamp(8px,1vw,12px);line-height:1.05;color:var(--ink)}
+  .mtg .m-tm{font-family:'JetBrains Mono',monospace;font-size:clamp(6px,.78vw,8px);color:var(--teal-bright);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mtg.soft{background:rgba(25,184,192,.1);border-color:rgba(25,184,192,.4)}
+  .mtg.soft .m-tm{color:var(--muted)}
+
+  /* ---- TOASTS (top-right, stacking) ---- */
+  .toasts{position:absolute;top:clamp(64px,14vh,110px);right:clamp(28px,5vw,64px);z-index:12;
+    display:flex;flex-direction:column;gap:7px;width:min(30%,300px)}
+  .toast{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border:1px solid var(--line);
+    border-radius:12px;background:#0b1314;box-shadow:0 12px 30px rgba(0,0,0,.5);
+    opacity:0;transform:translateX(26px);transition:opacity .45s ease, transform .45s cubic-bezier(.2,1.1,.4,1)}
+  .toast.show{opacity:1;transform:none}
+  .toast .badge{width:34px;height:34px;flex:none;border-radius:9px;background:var(--teal);color:#001012;
+    font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .toast .tb{flex:1;min-width:0}
+  .toast .tt{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:600;font-size:clamp(12px,1.5vw,15px);display:flex;justify-content:space-between;gap:8px}
+  .toast .tt .ago{font-family:'JetBrains Mono',monospace;font-weight:400;font-size:10px;color:var(--muted);flex:none}
+  .toast .ts{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);color:var(--muted);margin-top:3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---- BIG STAT CARD (bottom-right) ---- */
+  .statcard{position:absolute;bottom:clamp(14px,3vh,34px);right:clamp(28px,5vw,64px);z-index:10;
+    background:#07100f;border:1px solid var(--teal);border-radius:14px;padding:clamp(12px,1.8vw,20px);
+    width:min(27%,260px);box-shadow:0 20px 50px rgba(0,0,0,.6);opacity:0;transform:translateY(12px);
+    transition:opacity .5s ease, transform .5s ease}
+  .statcard.show{opacity:1;transform:none}
+  .statcard .lab{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);letter-spacing:.18em;
+    text-transform:uppercase;color:var(--muted)}
+  .statcard .big{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;font-size:clamp(46px,8vw,92px);line-height:.9;
+    letter-spacing:-.03em;color:var(--teal-bright);margin:6px 0}
+  .statcard .sub{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted)}
+
+  /* ---- PLAYFUL STICKER (bottom-left) ---- */
+  .sticker{position:absolute;bottom:clamp(20px,5vh,56px);left:clamp(28px,6vw,80px);z-index:11;
+    display:flex;align-items:center;gap:10px;background:#0b1314;border:1px solid var(--line);
+    border-radius:40px;padding:8px 16px 8px 8px;box-shadow:0 12px 30px rgba(0,0,0,.5);
+    opacity:0;transform:translateY(10px) rotate(-3deg);transition:opacity .5s ease, transform .5s cubic-bezier(.2,1.3,.4,1)}
+  .sticker.show{opacity:1;transform:rotate(-3deg)}
+  .sticker .tag{background:var(--teal);color:#001012;font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;
+    font-size:clamp(10px,1.2vw,13px);border-radius:30px;padding:5px 11px}
+  .sticker .txt{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:600;font-size:clamp(12px,1.5vw,16px)}
+
+  /* ---- OVERLAYS ---- */
+  .overlay{position:absolute;inset:0;z-index:30;background:var(--paper);
+    display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,64px)}
+  .o-kick{font-family:'JetBrains Mono',monospace;font-size:clamp(9px,1.2vw,12px);letter-spacing:.24em;
+    text-transform:uppercase;color:var(--teal-bright);margin-bottom:clamp(12px,2vw,20px);display:flex;align-items:center;gap:9px}
+  .o-kick .d{width:8px;height:8px;border-radius:50%;background:var(--teal-bright)}
+  .o-big{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:500;font-size:clamp(28px,4.6vw,56px);line-height:1.08;letter-spacing:-.005em;max-width:17ch}
+  .o-big em{font-style:italic;font-weight:600;color:var(--teal-bright)}
+  .o-row{display:flex;align-items:center;gap:18px;margin-top:clamp(20px,3vw,32px);flex-wrap:wrap}
+  .o-url{font-family:'JetBrains Mono',monospace;font-size:clamp(14px,1.8vw,20px);letter-spacing:.06em}
+
+  .prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--soft);z-index:40}
+  .prog .fl{height:100%;width:0;background:var(--teal)}
+  .replay{position:absolute;z-index:41;bottom:14px;right:14px;width:36px;height:36px;border-radius:50%;
+    border:none;cursor:pointer;background:var(--teal);color:#001012;font-size:16px;display:none;align-items:center;justify-content:center}
+  .replay.show{display:flex}
+  .hidden{display:none!important}
+
+  @media (max-width:600px){
+    .hdr{top:14px;left:14px;font-size:9px}
+    /* calendar fills the top portion, compact */
+    .cal{position:absolute;top:clamp(44px,9vh,70px);left:3%;right:3%;width:auto}
+    .grid{grid-template-columns:26px repeat(5,1fr);gap:3px;padding:3px 8px 8px}
+    .gcell{min-height:clamp(22px,4.4vh,34px)}
+    .mtg .m-co{font-size:9px}.mtg .m-tm{font-size:6px}
+    .cal-head{padding:8px 12px 4px}.cal-head .t{font-size:16px}
+    /* newest toast floats top-right over the calendar's empty right side, for live proof */
+    .toasts{position:absolute;top:clamp(50px,10vh,76px);right:4%;left:auto;width:54%}
+    .toast:not(:first-child){display:none}
+    .toast{padding:8px 10px}.toast .badge{width:28px;height:28px;font-size:13px}
+    .toast .tt{font-size:11px}.toast .ts{font-size:8px}
+    /* bottom row: sticker left, stat card right */
+    .sticker{position:absolute;bottom:clamp(10px,2vh,18px);left:3%;width:50%;padding:6px 10px 6px 5px;transform:rotate(-2deg)}
+    .sticker .txt{font-size:10px}.sticker .tag{font-size:8px;padding:4px 8px}
+    .statcard{position:absolute;bottom:clamp(10px,2vh,18px);right:3%;left:auto;width:40%;padding:9px 11px}
+    .statcard .big{font-size:clamp(28px,9vw,42px);margin:3px 0}
+    .statcard .lab{font-size:7px}.statcard .sub{font-size:7px}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- INTRO -->
+  <div class="overlay" id="intro">
+    <div class="o-kick"><span class="d"></span>HOW WE DELIVER</div>
+    <div class="o-big">Your calendar,<br><em>always busy.</em></div>
+    <div class="o-row"><span class="o-url">abgtm.co</span></div>
+  </div>
+
+  <!-- SCENE -->
+  <div id="scene">
+    <div class="hdr"><span class="pulse"></span><span class="logo">A<span class="sl">/</span>B</span> &nbsp;QUALIFIED DEMOS</div>
+
+    <!-- calendar window -->
+    <div class="cal" id="cal">
+      <div class="cal-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="cal-pill">calendar · this week</span></div>
+      <div class="cal-head"><span class="t">Calendar</span><span class="r">/ this week</span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <!-- toasts -->
+    <div class="toasts" id="toasts"></div>
+
+    <!-- big stat card -->
+    <div class="statcard" id="statcard">
+      <div class="lab">Demos booked this week</div>
+      <div class="big" id="statBig">+0</div>
+      <div class="sub" id="statSub">0 today · 0 since monday</div>
+    </div>
+
+    <!-- sticker -->
+    <div class="sticker" id="sticker">
+      <span class="tag" id="stickerTag">+3 today</span>
+      <span class="txt">Your calendar, filling with demos</span>
+    </div>
+  </div>
+
+  <!-- OUTRO -->
+  <div class="overlay hidden" id="outro">
+    <div class="o-kick"><span class="d"></span>Outbound Sales Intelligence</div>
+    <div class="o-big" style="font-size:clamp(28px,4.8vw,58px)">Your pipeline,<br><em>never empty.</em></div>
+    <div class="o-row"><span class="o-url">abgtm.co</span></div>
+  </div>
+
+  <div class="prog"><div class="fl" id="fl"></div></div>
+  <button class="replay" id="replay" title="Replay">&#8635;</button>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const grid=$('#grid'), toasts=$('#toasts'), cal=$('#cal');
+  const statcard=$('#statcard'), statBig=$('#statBig'), statSub=$('#statSub');
+  const sticker=$('#sticker'), stickerTag=$('#stickerTag');
+  const intro=$('#intro'), outro=$('#outro'), fl=$('#fl'), replay=$('#replay');
+
+  const days=['MON','TUE','WED','THU','FRI'];
+  const times=['9am','11am','1pm','2pm','4pm'];
+  // meetings to drop into the grid over time: {day(0-4), row(0-4), co, time, soft?}
+  const meetings=[
+    {d:0,r:0,co:'Meridian',role:'VP Sales',t:'9:00'}, {d:1,r:0,co:'Harbor Labs',role:'Founder',t:'9:30'},
+    {d:0,r:1,co:'Brightpeak',role:'Head of Ops',t:'11:00'}, {d:1,r:1,co:'Vireo',role:'VP Sales',t:'11:30'}, {d:3,r:1,co:'Kestrel',role:'COO',t:'11:00'},
+    {d:0,r:2,co:'Oakline',role:'Founder',t:'1:00'}, {d:2,r:2,co:'Driftwood',role:'VP Growth',t:'1:30'}, {d:3,r:2,co:'Nimbus',role:'Director',t:'1:00',soft:true},
+    {d:1,r:3,co:'Fernhill',role:'CEO',t:'2:30 PM'}, {d:2,r:3,co:'Pinecrest',role:'VP Sales',t:'2:00'}, {d:3,r:3,co:'Wavelength',role:'Founder',t:'2:30'},
+    {d:0,r:4,co:'Thornbury',role:'Head of Ops',t:'4:00'}, {d:3,r:4,co:'Everpoint',role:'CEO',t:'4:30'}, {d:4,r:4,co:'Larkspur',role:'VP Sales',t:'4:00'},
+  ];
+  // toast feed (names/companies look real but generic)
+  const feed=[
+    {n:'Fernhill',c:'CEO · Tue 2:30 PM',ago:'now'},
+    {n:'Wavelength',c:'Founder · Thu 2:30 PM',ago:'1m'},
+    {n:'Everpoint',c:'CEO · Thu 4:30 PM',ago:'3m'},
+    {n:'Kestrel',c:'COO · Thu 11:00 AM',ago:'6m'},
+  ];
+
+  let timers=[]; const at=(t,fn)=>timers.push(setTimeout(fn,t)); const clearAll=()=>{timers.forEach(clearTimeout);timers=[];};
+
+  function buildGrid(){
+    grid.innerHTML='';
+    // header row: empty corner + day names
+    const corner=document.createElement('div'); corner.className='gcell'; grid.appendChild(corner);
+    days.forEach(d=>{const h=document.createElement('div');h.className='colhead';h.textContent=d;grid.appendChild(h);});
+    // time rows
+    for(let r=0;r<times.length;r++){
+      const tc=document.createElement('div'); tc.className='gcell timecol'; tc.textContent=times[r]; grid.appendChild(tc);
+      for(let d=0;d<days.length;d++){
+        const cell=document.createElement('div'); cell.className='gcell'; cell.dataset.d=d; cell.dataset.r=r;
+        const slot=document.createElement('div'); slot.className='slot'; slot.style.cssText='position:absolute;inset:0';
+        cell.appendChild(slot); grid.appendChild(cell);
+      }
+    }
+  }
+  function cellAt(d,r){ return grid.querySelector(`.gcell[data-d="${d}"][data-r="${r}"]`); }
+
+  function dropMeeting(m){
+    const cell=cellAt(m.d,m.r); if(!cell) return;
+    const el=document.createElement('div'); el.className='mtg'+(m.soft?' soft':'');
+    el.innerHTML=`<div class="m-co">${m.co}</div><div class="m-tm">${m.role?m.role+' · ':''}${m.t}</div>`;
+    cell.appendChild(el); requestAnimationFrame(()=>el.classList.add('in'));
+  }
+
+  function pushToast(f){
+    const el=document.createElement('div'); el.className='toast';
+    el.innerHTML=`<div class="badge">31</div><div class="tb">
+      <div class="tt"><span>New demo booked</span><span class="ago">${f.ago}</span></div>
+      <div class="ts">${f.n} · ${f.c}</div></div>`;
+    toasts.prepend(el);
+    requestAnimationFrame(()=>el.classList.add('show'));
+    // keep at most 3
+    while(toasts.children.length>3){ toasts.lastChild.remove(); }
+  }
+
+  function setStat(total,today){
+    statBig.textContent='+'+total;
+    statSub.textContent=`${today} today · ${total} since monday`;
+    stickerTag.textContent=`+${today} today`;
+  }
+
+  function run(){
+    clearAll();
+    // --- full reset: wipe every inline style the animation set, so replay == first play ---
+    [cal,statcard,sticker,toasts,intro,outro].forEach(el=>{ el.style.transition='none'; el.style.opacity=''; el.style.transform=''; });
+    cal.classList.remove('show'); statcard.classList.remove('show'); sticker.classList.remove('show');
+    outro.classList.add('hidden');
+    intro.classList.remove('hidden'); intro.style.opacity='1';
+    replay.classList.remove('show');
+    toasts.innerHTML=''; buildGrid();
+    setStat(0,0);
+    // force a reflow so the "none" transitions apply before we re-enable them
+    void intro.offsetWidth;
+    fl.style.transition='none'; fl.style.width='0';
+
+    const TOTAL=22000; void fl.offsetWidth;
+    fl.style.transition=`width ${TOTAL}ms linear`; fl.style.width='100%';
+
+    // intro
+    at(2600,()=>{intro.style.transition='opacity .5s';intro.style.opacity=0;});
+    at(3100,()=>intro.classList.add('hidden'));
+
+    // calendar window in
+    at(3200,()=>cal.classList.add('show'));
+    at(4000,()=>{statcard.classList.add('show');});
+
+    // drop meetings progressively
+    let count=0, today=0;
+    meetings.forEach((m,i)=>{
+      at(4200 + i*950, ()=>{
+        dropMeeting(m);
+        if(!m.soft){ count++; // count booked (non-tentative)
+          // first 3 count as "today"
+          if(i<3) today++;
+          setStat(count, today);
+        }
+      });
+    });
+
+    // toasts stagger in alongside
+    feed.forEach((f,i)=>{ at(4600 + i*2600, ()=>pushToast(f)); });
+
+    // sticker appears once a few are booked
+    at(7000,()=>sticker.classList.add('show'));
+
+    // final stat flourish -> settle on +19 / 3 today / 7 since monday (reference numbers, realistic)
+    at(4200 + meetings.length*950 + 400, ()=>setStat(19,3));
+
+    // outro
+    at(19600,()=>{
+      [cal,statcard,sticker,toasts].forEach(el=>{el.style.transition='opacity .5s';el.style.opacity='0';});
+    });
+    at(20200,()=>{ outro.classList.remove('hidden'); outro.style.opacity=0; outro.style.transition='opacity .55s'; void outro.offsetWidth; outro.style.opacity=1; });
+    at(TOTAL,()=>replay.classList.add('show'));
+  }
+
+  replay.addEventListener('click',run);
+  // start as soon as the DOM is ready; never wait on fonts/network
+  function boot(){ try{ run(); }catch(e){ /* ensure something shows */ } }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', ()=>setTimeout(boot,60)); }
+  else { setTimeout(boot,60); }
+})();
+</script>
+</body>
+</html>
