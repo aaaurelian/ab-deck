@@ -247,9 +247,9 @@
   function tokenToStation(i){
     const frac = i/(stations.length-1);
     const leftPct = isMobile() ? 50 : clampLeftPct(10 + frac*68);
-    token.style.transition = 'left .5s cubic-bezier(.45,.05,.2,1)';
+    token.style.transition = 'left .7s cubic-bezier(.45,.05,.2,1)';
     token.style.left = leftPct + '%';
-    runner.style.transition = 'width .5s cubic-bezier(.45,.05,.2,1)';
+    runner.style.transition = 'width .7s cubic-bezier(.45,.05,.2,1)';
     runner.style.width = (frac*100) + '%';
   }
   function lightStation(i){ stations[i].classList.add('lit'); }
@@ -288,50 +288,50 @@
     document.querySelectorAll('.ping').forEach(p=>p.remove());
     void scene.offsetWidth;
 
-    // token appears immediately at station 0 (loads fast, like the calendar)
-    at(150, ()=>{
-      token.style.transition='transform .4s cubic-bezier(.2,1.3,.4,1)';
+    // token appears at station 0 (loads quick, then eases through each step)
+    at(200, ()=>{
+      token.style.transition='transform .5s cubic-bezier(.2,1.3,.4,1)';
       token.style.transform='translate(-50%,-50%) scale(1)';
       lightStation(0);
     });
 
     // station 1: find website
-    at(700, ()=>{ tokenToStation(1); });
-    at(1300, ()=>{ lightStation(1); coMeta.innerHTML = steps[1].meta; });
+    at(1000, ()=>{ tokenToStation(1); });
+    at(1850, ()=>{ lightStation(1); coMeta.innerHTML = steps[1].meta; });
 
     // station 2: decision-maker (name changes)
-    at(1800, ()=>{ tokenToStation(2); });
-    at(2400, ()=>{ lightStation(2); coName.textContent=steps[2].name; coMeta.innerHTML = steps[2].meta; });
+    at(2550, ()=>{ tokenToStation(2); });
+    at(3400, ()=>{ lightStation(2); coName.textContent=steps[2].name; coMeta.innerHTML = steps[2].meta; });
 
     // station 3: verify -> stamp + channel chips appear and light one by one
-    at(2900, ()=>{ tokenToStation(3); });
-    at(3500, ()=>{
+    at(4100, ()=>{ tokenToStation(3); });
+    at(4950, ()=>{
       lightStation(3); coMeta.innerHTML = steps[3].meta;
       document.getElementById('chips').classList.add('show');
       stamp.classList.add('show');
     });
     const chips = Array.from(document.querySelectorAll('.chip'));
-    at(3700, ()=>chips[0].classList.add('lit'));
-    at(3850, ()=>chips[1].classList.add('lit'));
-    at(4000, ()=>chips[2].classList.add('lit'));
+    at(5200, ()=>chips[0].classList.add('lit'));
+    at(5400, ()=>chips[1].classList.add('lit'));
+    at(5600, ()=>chips[2].classList.add('lit'));
 
     // station 4: TIMING SIGNAL -> signal badge pulses
-    at(4500, ()=>{ tokenToStation(4); });
-    at(5100, ()=>{ lightStation(4); coMeta.innerHTML = steps[4].meta; signal.classList.add('show'); });
+    at(6300, ()=>{ tokenToStation(4); });
+    at(7150, ()=>{ lightStation(4); coMeta.innerHTML = steps[4].meta; signal.classList.add('show'); });
 
     // station 5: outbound -> multi-channel pings fire out
-    at(5700, ()=>{ tokenToStation(5); });
-    at(6300, ()=>{ lightStation(5); coMeta.innerHTML = steps[5].meta; signal.classList.remove('show'); firePings(); });
+    at(7900, ()=>{ tokenToStation(5); });
+    at(8750, ()=>{ lightStation(5); coMeta.innerHTML = steps[5].meta; signal.classList.remove('show'); firePings(); });
 
     // station 6: reply returns -> STOP here, keep "Interested — let's talk." on screen
-    at(7000, ()=>{ tokenToStation(6); });
-    at(7600, ()=>{ lightStation(6); coMeta.innerHTML = steps[6].meta; showReply(); });
+    at(9650, ()=>{ tokenToStation(6); });
+    at(10500, ()=>{ lightStation(6); coMeta.innerHTML = steps[6].meta; showReply(); });
 
     // sticker settles in at the bottom, and it all stays
-    at(8400, ()=>{ sticker.classList.add('show'); });
+    at(11500, ()=>{ sticker.classList.add('show'); });
 
     // once the process has finished, offer the replay button
-    at(9000, ()=>{ replay.classList.add('show'); });
+    at(12200, ()=>{ replay.classList.add('show'); });
   }
 
   replay.addEventListener('click', run);
