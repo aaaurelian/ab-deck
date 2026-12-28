@@ -43,11 +43,11 @@
   .cal-head .t{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:600;font-size:clamp(15px,1.9vw,20px)}
   .cal-head .r{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,11px);color:var(--muted);letter-spacing:.06em}
   /* grid: time col + 5 days */
-  .grid{display:grid;grid-template-columns:32px repeat(5,1fr);gap:4px;padding:4px 12px 12px}
+  .grid{display:grid;grid-template-columns:40px repeat(5,1fr);gap:4px;padding:4px 12px 12px}
   .gcell{min-height:clamp(26px,6.2vh,44px);position:relative}
-  .colhead{font-family:'JetBrains Mono',monospace;font-size:clamp(7px,.92vw,10px);letter-spacing:.14em;
+  .colhead{font-family:'JetBrains Mono',monospace;font-size:clamp(9px,1.15vw,13px);letter-spacing:.14em;
     color:#d7d7d1;text-align:center;padding-bottom:4px}
-  .timecol{font-family:'JetBrains Mono',monospace;font-size:clamp(7px,.9vw,9px);color:#cdcdc7;
+  .timecol{font-family:'JetBrains Mono',monospace;font-size:clamp(9px,1.1vw,12px);color:#cdcdc7;
     display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
   .slot{border:1px dashed rgba(255,255,255,.14);border-radius:7px}
   /* a booked meeting block */
@@ -114,7 +114,7 @@
   @media (max-width:600px){
     #scene{padding-top:8px}
     .stack{width:94%;gap:10px}
-    .grid{grid-template-columns:26px repeat(5,1fr);gap:3px;padding:3px 8px 8px}
+    .grid{grid-template-columns:34px repeat(5,1fr);gap:3px;padding:3px 8px 8px}
     .gcell{min-height:clamp(24px,4.2vh,34px)}
     .mtg .m-co{font-size:9px}.mtg .m-tm{font-size:6px}
     .toast .tt{font-size:12px}.toast .ts{font-size:9px}
