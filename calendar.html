@@ -257,16 +257,23 @@
   if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', ()=>setTimeout(boot,40)); }
   else { setTimeout(boot,40); }
 
-  // report our real content height to the parent (Carrd) so the iframe hugs it on every screen
-  function reportHeight(){
-    try{
-      var h = Math.ceil(document.getElementById('stage').getBoundingClientRect().height);
-      parent.postMessage({ abDeckHeight: h, src: 'calendar' }, '*');
-    }catch(e){}
+  // report our real content height to the parent (Carrd) so the iframe hugs it on every screen.
+  // measure the lowest point of every element (so the rotated sticker is never clipped), + a small pad.
+  function contentHeight(){
+    var max = 0;
+    document.querySelectorAll('#stage *').forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if(r.height>0 && r.bottom>max) max = r.bottom;
+    });
+    return Math.ceil(max + 16); // +16px breathing room so nothing touches the edge
   }
-  window.addEventListener('load', ()=>{ reportHeight(); setTimeout(reportHeight,300); setTimeout(reportHeight,1200); });
-  window.addEventListener('resize', reportHeight);
-  if(window.ResizeObserver){ new ResizeObserver(reportHeight).observe(document.getElementById('stage')); }
+  function reportHeight(){
+    try{ parent.postMessage({ abDeckHeight: contentHeight(), src: 'calendar' }, '*'); }catch(e){}
+  }
+  // report repeatedly through the fill animation, then settle
+  [0,200,500,900,1400,2000,3000].forEach(function(t){ setTimeout(reportHeight, t); });
+  window.addEventListener('load', reportHeight);
+  window.addEventListener('resize', function(){ setTimeout(reportHeight,100); });
 })();
 </script>
 </body>
