@@ -256,6 +256,17 @@
   function boot(){ try{ run(); }catch(e){} }
   if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', ()=>setTimeout(boot,40)); }
   else { setTimeout(boot,40); }
+
+  // report our real content height to the parent (Carrd) so the iframe hugs it on every screen
+  function reportHeight(){
+    try{
+      var h = Math.ceil(document.getElementById('stage').getBoundingClientRect().height);
+      parent.postMessage({ abDeckHeight: h, src: 'calendar' }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', ()=>{ reportHeight(); setTimeout(reportHeight,300); setTimeout(reportHeight,1200); });
+  window.addEventListener('resize', reportHeight);
+  if(window.ResizeObserver){ new ResizeObserver(reportHeight).observe(document.getElementById('stage')); }
 })();
 </script>
 </body>
